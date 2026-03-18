@@ -1,0 +1,724 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Drag and Drop</title>
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --border-color: #d1d5db;
+            --text-color: #374151;
+            --bg-color: #f9fafb;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        h1 {
+            color: var(--text-color);
+            margin-top: 0;
+            font-size: 1.5rem;
+        }
+
+        h2 {
+            color: var(--text-color);
+            margin-top: 0;
+            font-size: 1.25rem;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        /* Drag Item Styles */
+        #drag-item {
+            width: 100%;
+            height: 200px;
+            border: 2px dashed var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-color: #f8fafc;
+            cursor: grab;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            user-select: none;
+            touch-action: none; /* Prevent scrolling on touch devices */
+        }
+
+        #drag-item:hover {
+            border-color: var(--primary-color);
+            background-color: #eff6ff;
+        }
+
+        #drag-item.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+            transform: scale(0.95);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+        }
+
+        .drag-icon {
+            font-size: 48px;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .drag-text {
+            font-size: 16px;
+            color: var(--text-color);
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        /* Drop Area Styles */
+        #drop-area {
+            width: 100%;
+            height: 250px;
+            background-color: #f8fafc;
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #drop-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        #drop-area.drag-over {
+            background-color: #ecfeff;
+            border-color: var(--success-color);
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        #drop-area.drag-over::before {
+            left: 100%;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .drop-icon {
+            font-size: 64px;
+            color: var(--success-color);
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+
+        .drop-text {
+            font-size: 18px;
+            color: var(--text-color);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .drop-subtext {
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        /* File Upload Section */
+        .file-input-wrapper {
+            position: relative;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .file-input-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .file-input-label:hover {
+            background-color: #2563eb;
+        }
+
+        #file-input {
+            position: absolute;
+            left: -9999px;
+            opacity: 0;
+        }
+
+        /* Status Messages */
+        #status-message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status-success {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .status-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* File List */
+        #file-list {
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            background: white;
+            transition: all 0.2s;
+        }
+
+        .file-item:hover {
+            background-color: #f3f4f6;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-icon {
+            font-size: 20px;
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .file-size {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 5px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .remove-btn:hover {
+            background-color: #fee2e2;
+        }
+
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Keyboard focus styles */
+        .focusable:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h2>Drag and Drop</h2>
+            <div id="drag-item" draggable="true" class="focusable" tabindex="0" role="button" aria-label="Draggable item">
+                <div class="drag-icon">📁</div>
+                <div class="drag-text">
+                    <strong>Drag me</strong><br>
+                    <span>Move this element to the drop area</span>
+                </div>
+            </div>
+            
+            <div id="status-message" aria-live="polite"></div>
+        </div>
+
+        <div class="card">
+            <h2>File Upload</h2>
+            <div id="drop-area" class="focusable" tabindex="0" role="button" aria-label="Drop files here">
+                <div class="drop-icon">📤</div>
+                <div class="drop-text">Drop files here</div>
+                <div class="drop-subtext">or click to select files</div>
+            </div>
+
+            <div class="file-input-wrapper">
+                <label for="file-input" class="file-input-label focusable">
+                    📎 Choose Files
+                </label>
+                <input type="file" id="file-input" multiple aria-label="File input">
+            </div>
+
+            <div id="file-list" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const dragItem = document.getElementById('drag-item');
+        const dropArea = document.getElementById('drop-area');
+        const fileInput = document.getElementById('file-input');
+        const fileList = document.getElementById('file-list');
+        const statusMessage = document.getElementById('status-message');
+
+        // State Management
+        let draggedItem = null;
+        let isDragging = false;
+        let files = [];
+
+        // Initialize
+        initializeDragAndDrop();
+        initializeFileUpload();
+
+        /**
+         * Initialize drag and drop functionality
+         */
+        function initializeDragAndDrop() {
+            // Mouse Events
+            dragItem.addEventListener('dragstart', handleDragStart);
+            dragItem.addEventListener('dragend', handleDragEnd);
+            dragItem.addEventListener('mousedown', handleMouseDown);
+            
+            dropArea.addEventListener('dragover', handleDragOver);
+            dropArea.addEventListener('dragleave', handleDragLeave);
+            dropArea.addEventListener('drop', handleDrop);
+
+            // Touch Events for mobile support
+            dragItem.addEventListener('touchstart', handleTouchStart, { passive: false });
+            dragItem.addEventListener('touchend', handleTouchEnd);
+            dragItem.addEventListener('touchmove', handleTouchMove, { passive: false });
+
+            // Keyboard support
+            dragItem.addEventListener('keydown', handleKeyDown);
+            dropArea.addEventListener('keydown', handleDropKeyDown);
+        }
+
+        /**
+         * Initialize file upload functionality
+         */
+        function initializeFileUpload() {
+            dropArea.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            // Prevent default drag behaviors
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+
+            // Highlight drop area when item is dragged over it
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+
+            // Handle dropped files
+            dropArea.addEventListener('drop', handleDropFiles, false);
+        }
+
+        /**
+         * Prevent default drag behaviors
+         * @param {Event} e - The event
+         */
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        /**
+         * Highlight drop area
+         */
+        function highlight() {
+            dropArea.classList.add('drag-over');
+        }
+
+        /**
+         * Remove highlight from drop area
+         */
+        function unhighlight() {
+            dropArea.classList.remove('drag-over');
+        }
+
+        /**
+         * Handle drag start event
+         * @param {DragEvent} e - The drag event
+         */
+        function handleDragStart(e) {
+            draggedItem = this;
+            isDragging = true;
+            
+            // Add visual feedback
+            this.classList.add('dragging');
+            this.setAttribute('aria-grabbed', 'true');
+            
+            // Set drag effect
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', this.id);
+        }
+
+        /**
+         * Handle drag end event
+         * @param {DragEvent} e - The drag event
+         */
+        function handleDragEnd(e) {
+            isDragging = false;
+            
+            // Remove visual feedback
+            this.classList.remove('dragging');
+            this.setAttribute('aria-grabbed', 'false');
+        }
+
+        /**
+         * Handle drag over event on drop area
+         * @param {DragEvent} e - The drag event
+         */
+        function handleDragOver(e) {
+            e.preventDefault();
+            if (isDragging) {
+                highlight();
+            }
+        }
+
+        /**
+         * Handle drag leave event on drop area
+         * @param {DragEvent} e - The drag event
+         */
+        function handleDragLeave(e) {
+            unhighlight();
+        }
+
+        /**
+         * Handle drop event on drop area
+         * @param {DragEvent} e - The drag event
+         */
+        function handleDrop(e) {
+            e.preventDefault();
+            unhighlight();
+            
+            if (draggedItem && isDragging) {
+                // Move the dragged element to the drop area
+                dropArea.appendChild(draggedItem);
+                
+                // Update state
+                draggedItem = null;
+                isDragging = false;
+                
+                showStatus('Element moved successfully!', 'success');
+            }
+        }
+
+        /**
+         * Handle mouse down for better UX
+         * @param {MouseEvent} e - The mouse event
+         */
+        function handleMouseDown(e) {
+            // Prevent text selection during drag
+            e.preventDefault();
+        }
+
+        /**
+         * Handle touch start for mobile support
+         * @param {TouchEvent} e - The touch event
+         */
+        function handleTouchStart(e) {
+            draggedItem = this;
+            isDragging = true;
+            this.classList.add('dragging');
+            this.setAttribute('aria-grabbed', 'true');
+            
+            // Store initial touch position
+            this.touchStartX = e.touches[0].clientX;
+            this.touchStartY = e.touches[0].clientY;
+        }
+
+        /**
+         * Handle touch move for mobile support
+         * @param {TouchEvent} e - The touch event
+         */
+        function handleTouchMove(e) {
+            if (!isDragging) return;
+            
+            // Calculate movement
+            const touchX = e.touches[0].clientX;
+            const touchY = e.touches[0].clientY;
+            
+            // You could implement custom drag behavior here
+            // For now, we'll rely on the native drag events
+        }
+
+        /**
+         * Handle touch end for mobile support
+         * @param {TouchEvent} e - The touch event
+         */
+        function handleTouchEnd(e) {
+            if (isDragging) {
+                handleDragEnd(e);
+            }
+        }
+
+        /**
+         * Handle keyboard events for drag item
+         * @param {KeyboardEvent} e - The keyboard event
+         */
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                // Simulate drag and drop on Enter/Space
+                handleDragStart({ dataTransfer: { effectAllowed: 'move', setData: () => {} } });
+                
+                // Auto-drop after a short delay
+                setTimeout(() => {
+                    handleDrop({ preventDefault: () => {}, dataTransfer: {} });
+                }, 100);
+            }
+        }
+
+        /**
+         * Handle keyboard events for drop area
+         * @param {KeyboardEvent} e - The keyboard event
+         */
+        function handleDropKeyDown(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                // If there's a dragged item, drop it
+                if (draggedItem && isDragging) {
+                    handleDrop({ preventDefault: () => {}, dataTransfer: {} });
+                }
+            }
+        }
+
+        /**
+         * Handle file selection
+         * @param {Event} e - The input change event
+         */
+        function handleFileSelect(e) {
+            const selectedFiles = Array.from(e.target.files);
+            handleFiles(selectedFiles);
+        }
+
+        /**
+         * Handle dropped files
+         * @param {DragEvent} e - The drag event
+         */
+        function handleDropFiles(e) {
+            const dt = e.dataTransfer;
+            const selectedFiles = Array.from(dt.files);
+            handleFiles(selectedFiles);
+        }
+
+        /**
+         * Process selected files
+         * @param {File[]} selectedFiles - Array of selected files
+         */
+        function handleFiles(selectedFiles) {
+            if (selectedFiles.length === 0) return;
+
+            selectedFiles.forEach(file => {
+                if (validateFile(file)) {
+                    addFileToList(file);
+                    files.push(file);
+                    showStatus(`File "${file.name}" added successfully!`, 'success');
+                } else {
+                    showStatus(`File "${file.name}" is not supported or too large!`, 'error');
+                }
+            });
+
+            // Clear the file input
+            fileInput.value = '';
+        }
+
+        /**
+         * Validate file
+         * @param {File} file - The file to validate
+         * @returns {boolean} Whether the file is valid
+         */
+        function validateFile(file) {
+            const maxSize = 10 * 1024 * 1024; // 10MB
+            const allowedTypes = [
+                'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+                'application/pdf', 'text/plain', 'application/msword',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+            ];
+
+            if (file.size > maxSize) {
+                return false;
+            }
+
+            if (!allowedTypes.includes(file.type)) {
+                return false;
+            }
+
+            return true;
+        }
+
+        /**
+         * Add file to the list
+         * @param {File} file - The file to add
+         */
+        function addFileToList(file) {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            fileItem.setAttribute('role', 'listitem');
+
+            const fileIcon = getFileIcon(file.type);
+            const fileSize = formatFileSize(file.size);
+
+            fileItem.innerHTML = `
+                <div class="file-info">
+                    <span class="file-icon">${fileIcon}</span>
+                    <div>
+                        <div class="file-name">${escapeHtml(file.name)}</div>
+                        <div class="file-size">${fileSize}</div>
+                    </div>
+                </div>
+                <button class="remove-btn" aria-label="Remove ${escapeHtml(file.name)}" title="Remove file">×</button>
+            `;
+
+            // Add remove functionality
+            const removeBtn = fileItem.querySelector('.remove-btn');
+            removeBtn.addEventListener('click', () => {
+                fileItem.remove();
+                files = files.filter(f => f !== file);
+                showStatus(`File "${file.name}" removed.`, 'success');
+            });
+
+            fileList.appendChild(fileItem);
+        }
+
+        /**
+         * Get file icon based on type
+         * @param {string} type - The file MIME type
+         * @returns {string} The icon emoji
+         */
+        function getFileIcon(type) {
+            if (type.startsWith('image/')) return '🖼️';
+            if (type === 'application/pdf') return '📄';
+            if (type === 'text/plain') return '📝';
+            if (type.includes('word') || type.includes('document')) return '📑';
+            return '📎';
+        }
+
+        /**
+         * Format file size
+         * @param {number} bytes - The size in bytes
+         * @returns {string} Formatted size string
+         */
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        /**
+         * Escape HTML to prevent XSS
+         * @param {string} text - The text to escape
+         * @returns {string} The escaped text
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * Show status message
+         * @param {string} message - The message to show
+         * @param {string} type - The type of message (success/error)
+         */
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = type === 'success' ? 'status-success' : 'status-error';
+            statusMessage.style.display = 'block';
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

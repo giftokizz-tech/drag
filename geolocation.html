@@ -1,0 +1,479 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced HTML Geolocation</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --text-color: #333;
+            --bg-color: #f8f9fa;
+            --border-color: #dee2e6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #ffffff;
+            color: var(--text-color);
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+        }
+        
+        .btn-danger {
+            background-color: var(--error-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+        
+        #demo {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .loading {
+            color: var(--primary-color);
+            font-style: italic;
+            text-align: center;
+        }
+        
+        .error {
+            color: var(--error-color);
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            text-align: center;
+        }
+        
+        .success {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            text-align: center;
+        }
+        
+        .coordinates {
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            margin-top: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #ccc;
+            margin-right: 8px;
+        }
+        
+        .status-active {
+            background-color: var(--success-color);
+            box-shadow: 0 0 5px var(--success-color);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(40, 167, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
+        }
+        
+        .map-link {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        .map-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .map-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h1>📍 Advanced HTML Geolocation</h1>   
+    <p class="subtitle">Real-time location tracking with enhanced accuracy and features</p>
+    
+    <div class="controls">
+        <button id="locationBtn" onclick="getLocation()">📍 Get Location</button>
+        <button id="trackBtn" onclick="toggleTracking()" class="btn-success">🔄 Start Tracking</button>
+        <button id="stopBtn" onclick="stopTracking()" class="btn-danger" disabled>⏹️ Stop Tracking</button>
+        <button onclick="clearResults()">🧹 Clear Results</button>
+    </div>
+    
+    <div id="demo">
+        <p>Your location data will appear here</p>
+        <p style="font-size: 12px; color: #666; margin-top: 10px;">Tip: Click "Get Location" to start or enable location services in your browser settings</p>
+    </div>
+
+    <script>
+        const x = document.getElementById("demo");
+        const btn = document.getElementById("locationBtn");
+        const trackBtn = document.getElementById("trackBtn");
+        const stopBtn = document.getElementById("stopBtn");
+        
+        let watchId = null;
+        let isTracking = false;
+
+        // Auto-initialize geolocation on page load
+        window.addEventListener('load', function() {
+            // Check if geolocation is supported
+            if (!navigator.geolocation) {
+                showError("Geolocation is not supported by this browser.");
+                return;
+            }
+            
+            // Show initial message
+            x.innerHTML = `
+                <div class="loading">
+                    <span class="status-indicator"></span>
+                    <strong>Geolocation System Ready</strong><br>
+                    <small>Click "Get Location" to retrieve your coordinates</small>
+                </div>
+            `;
+        });
+
+        function getLocation() {
+            // Check if geolocation is supported
+            if (!navigator.geolocation) {
+                showError("Geolocation is not supported by this browser.");
+                return;
+            }
+
+            // Disable button and show loading state
+            btn.disabled = true;
+            btn.textContent = "Getting Location...";
+            showLoading();
+
+            // Configure geolocation options for maximum accuracy
+            const options = {
+                enableHighAccuracy: true,  // Try to get the most accurate position
+                timeout: 15000,            // 15 seconds timeout
+                maximumAge: 0              // No cache, always get fresh data
+            };
+
+            navigator.geolocation.getCurrentPosition(
+                success, 
+                error, 
+                options
+            );
+        }
+
+        function success(position) {
+            btn.disabled = false;
+            btn.textContent = "📍 Get Location";
+            
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+            const accuracy = position.coords.accuracy;
+            const altitude = position.coords.altitude;
+            const speed = position.coords.speed;
+            const heading = position.coords.heading;
+            const timestamp = new Date(position.timestamp);
+            const formattedTime = timestamp.toLocaleString();
+
+            // Generate Google Maps link
+            const mapsLink = `https://maps.google.com/maps?q=${latitude},${longitude}`;
+            const osmLink = `https://www.openstreetmap.org/#map=16/${latitude}/${longitude}`;
+
+            x.innerHTML = `
+                <div class="success">
+                    <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                        <span class="status-indicator status-active"></span>
+                        <strong>📍 Location Found Successfully!</strong>
+                    </div>
+                    
+                    <div class="coordinates">
+                        <div class="info-row">
+                            <span><strong>Latitude:</strong></span>
+                            <span>${latitude.toFixed(6)}°</span>
+                        </div>
+                        <div class="info-row">
+                            <span><strong>Longitude:</strong></span>
+                            <span>${longitude.toFixed(6)}°</span>
+                        </div>
+                        ${altitude !== null ? `
+                        <div class="info-row">
+                            <span><strong>Altitude:</strong></span>
+                            <span>${altitude.toFixed(2)} meters</span>
+                        </div>` : ''}
+                        ${speed !== null ? `
+                        <div class="info-row">
+                            <span><strong>Speed:</strong></span>
+                            <span>${(speed * 3.6).toFixed(2)} km/h</span>
+                        </div>` : ''}
+                        ${heading !== null ? `
+                        <div class="info-row">
+                            <span><strong>Heading:</strong></span>
+                            <span>${heading.toFixed(1)}°</span>
+                        </div>` : ''}
+                    </div>
+                    
+                    <div class="info-row" style="margin-top: 10px;">
+                        <span><strong>Accuracy:</strong></span>
+                        <span>±${accuracy.toFixed(2)} meters</span>
+                    </div>
+                    <div class="info-row">
+                        <span><strong>Retrieved:</strong></span>
+                        <span>${formattedTime}</span>
+                    </div>
+                    
+                    <div class="map-link">
+                        <a href="${mapsLink}" target="_blank" rel="noopener noreferrer">🌐 View on Google Maps</a> | 
+                        <a href="${osmLink}" target="_blank" rel="noopener noreferrer">🗺️ View on OpenStreetMap</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function error(err) {
+            btn.disabled = false;
+            btn.textContent = "📍 Get Location";
+            
+            let errorMessage = "";
+            let errorDetails = "";
+            
+            switch(err.code) {
+                case err.PERMISSION_DENIED:
+                    errorMessage = "📍 Location Access Denied";
+                    errorDetails = "User denied the request for Geolocation. Please allow location access in your browser settings.";
+                    break;
+                case err.POSITION_UNAVAILABLE:
+                    errorMessage = "📍 Location Unavailable";
+                    errorDetails = "Location information is unavailable. This might be due to poor GPS signal or network issues.";
+                    break;
+                case err.TIMEOUT:
+                    errorMessage = "📍 Location Request Timeout";
+                    errorDetails = "The request to get user location timed out. Please try again or check your internet connection.";
+                    break;
+                case err.UNKNOWN_ERROR:
+                    errorMessage = "📍 Unknown Error";
+                    errorDetails = "An unknown error occurred. Please refresh the page and try again.";
+                    break;
+                default:
+                    errorMessage = "📍 Location Error";
+                    errorDetails = "Sorry, no position available.";
+            }
+
+            showError(errorMessage, errorDetails);
+        }
+
+        function showLoading() {
+            x.innerHTML = `
+                <div class="loading">
+                    <span class="status-indicator"></span>
+                    <strong>📍 Locating...</strong><br>
+                    <small>Please allow location access if prompted.</small><br>
+                    <small style="color: #007bff;">Using high-accuracy mode for best results</small>
+                </div>
+            `;
+        }
+
+        function showError(title, message) {
+            x.innerHTML = `
+                <div class="error">
+                    <strong>${title}</strong><br>
+                    ${message}<br><br>
+                    <div style="text-align: left; margin-top: 10px;">
+                        <strong>🔧 Troubleshooting tips:</strong><br>
+                        • Make sure location services are enabled on your device<br>
+                        • Allow location access in your browser settings<br>
+                        • Try refreshing the page<br>
+                        • Ensure you have a stable internet connection
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleTracking() {
+            if (isTracking) {
+                stopTracking();
+            } else {
+                startTracking();
+            }
+        }
+
+        function startTracking() {
+            if (!navigator.geolocation) {
+                showError("📍 Tracking Not Available", "Geolocation is not supported by this browser.");
+                return;
+            }
+
+            isTracking = true;
+            trackBtn.textContent = "🔄 Tracking Active";
+            trackBtn.style.backgroundColor = "#28a745";
+            stopBtn.disabled = false;
+
+            const options = {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            };
+
+            showLoading();
+            
+            // Get initial position
+            navigator.geolocation.getCurrentPosition(success, error, options);
+            
+            // Start watching position
+            watchId = navigator.geolocation.watchPosition(
+                function(position) {
+                    // Update display with new position
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    const acc = position.coords.accuracy;
+                    
+                    x.innerHTML = `
+                        <div class="success">
+                            <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                                <span class="status-indicator status-active"></span>
+                                <strong>📍 Live Tracking Active</strong>
+                            </div>
+                            <div class="coordinates">
+                                <div class="info-row">
+                                    <span><strong>Latitude:</strong></span>
+                                    <span>${lat.toFixed(6)}°</span>
+                                </div>
+                                <div class="info-row">
+                                    <span><strong>Longitude:</strong></span>
+                                    <span>${lon.toFixed(6)}°</span>
+                                </div>
+                                <div class="info-row">
+                                    <span><strong>Accuracy:</strong></span>
+                                    <span>±${acc.toFixed(2)} meters</span>
+                                </div>
+                            </div>
+                            <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                                Last updated: ${new Date().toLocaleTimeString()}
+                            </div>
+                        </div>
+                    `;
+                },
+                error,
+                options
+            );
+        }
+
+        function stopTracking() {
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+            
+            isTracking = false;
+            trackBtn.textContent = "🔄 Start Tracking";
+            trackBtn.style.backgroundColor = "#007bff";
+            stopBtn.disabled = true;
+            
+            x.innerHTML = `
+                <div class="loading">
+                    <span class="status-indicator"></span>
+                    <strong>📍 Tracking Stopped</strong><br>
+                    <small>Click "Get Location" to retrieve your current position</small>
+                </div>
+            `;
+        }
+
+        function clearResults() {
+            x.innerHTML = `
+                <p>Your location data will appear here</p>
+                <p style="font-size: 12px; color: #666; margin-top: 10px;">Tip: Click "Get Location" to start or enable location services in your browser settings</p>
+            `;
+            
+            // Reset button states
+            btn.disabled = false;
+            btn.textContent = "📍 Get Location";
+            trackBtn.textContent = "🔄 Start Tracking";
+            trackBtn.style.backgroundColor = "#007bff";
+            stopBtn.disabled = true;
+            
+            if (isTracking) {
+                stopTracking();
+            }
+        }
+    </script>
+</body>
+</html>

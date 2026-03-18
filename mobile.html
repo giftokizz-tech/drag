@@ -1,0 +1,556 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Registration Form</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+            background: rgba(255, 255, 255, 0.95);
+            max-width: 500px; /* Reduced max-width */
+        }
+        
+        .card-header {
+            background: transparent;
+            border-bottom: none;
+            padding: 15px 20px 10px;
+        }
+        
+        .form-control {
+            border-radius: 8px;
+            border: 1.5px solid #e9ecef;
+            padding: 8px 12px; /* Further reduced padding */
+            font-size: 13px; /* Smaller font */
+            transition: all 0.3s ease;
+            height: 36px; /* Reduced height */
+            line-height: 1.2; /* Compact line height */
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            transform: translateY(-2px);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 6px; /* Reduced margin */
+            font-size: 12px; /* Smaller font */
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px; /* Smaller radius */
+            padding: 12px 24px; /* Reduced padding */
+            font-size: 16px; /* Smaller font */
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px; /* Reduced spacing */
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        }
+        
+        .password-hint {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .error-message {
+            font-size: 12px;
+            margin-top: 5px;
+            display: block;
+            color: #dc3545;
+            font-weight: 500;
+        }
+        
+        .success-message {
+            font-size: 12px;
+            color: #28a745;
+            margin-top: 5px;
+            display: block;
+        }
+        
+        .form-group.error .form-control {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+        }
+        
+        .form-group.success .form-control {
+            border-color: #28a745;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+        
+        .input-group-text {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-right: none;
+            border-radius: 12px 0 0 12px;
+        }
+        
+        .form-control:focus + .input-group-text {
+            border-color: #667eea;
+        }
+        
+        .title-icon {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        /* Mobile Responsive Enhancements */
+        @media (max-width: 768px) {
+            .card {
+                margin: 15px;
+                border-radius: 16px;
+                padding: 15px;
+            }
+            
+            .card-header h2 {
+                font-size: 1.5rem;
+            }
+            
+            .btn-primary {
+                width: 100%;
+                margin-top: 10px;
+            }
+            
+            .form-control {
+                font-size: 16px; /* Prevent iOS zoom */
+                padding: 14px 18px;
+            }
+            
+            .input-group .form-control {
+                font-size: 16px;
+            }
+            
+            .input-group-text {
+                padding: 14px 16px;
+            }
+            
+            .form-label {
+                font-size: 13px;
+            }
+            
+            .password-hint {
+                font-size: 11px;
+            }
+            
+            .error-message {
+                font-size: 11px;
+            }
+            
+            /* Mobile-specific spacing */
+            .mb-3, .mb-4 {
+                margin-bottom: 10px !important; /* Reduced margin */
+            }
+            
+            .row > [class*="col-"] {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+            
+            /* Touch-friendly button sizing */
+            .btn-primary {
+                min-height: 48px;
+                font-size: 16px;
+            }
+        }
+        
+        /* Extra small devices (phones, 600px and down) */
+        @media only screen and (max-width: 600px) {
+            body {
+                padding-bottom: 20px;
+            }
+            
+            .container {
+                padding: 0 10px;
+            }
+            
+            .card {
+                margin: 10px;
+                padding: 12px;
+            }
+            
+            .card-header {
+                padding: 10px 0 5px 0;
+            }
+            
+            .title-icon {
+                font-size: 1.5rem;
+            }
+            
+            .form-control {
+                padding: 12px 16px;
+                height: 48px;
+            }
+            
+            .input-group-text {
+                padding: 12px 14px;
+                height: 48px;
+            }
+            
+            /* Stack form elements vertically on very small screens */
+            .row {
+                margin-left: 0;
+                margin-right: 0;
+            }
+            
+            .col-md-6 {
+                flex: 0 0 100%;
+                max-width: 100%;
+                padding-left: 0;
+                padding-right: 0;
+            }
+        }
+        
+        /* Landscape phones and smaller */
+        @media only screen and (max-width: 480px) {
+            .card {
+                margin: 8px;
+                padding: 10px;
+            }
+            
+            .btn-primary {
+                padding: 14px 20px;
+                font-size: 15px;
+                letter-spacing: 0.5px;
+            }
+            
+            .form-control {
+                padding: 10px 14px;
+                height: 44px;
+                font-size: 15px;
+            }
+            
+            .input-group-text {
+                padding: 10px 12px;
+                height: 44px;
+                font-size: 14px;
+            }
+            
+            .form-label {
+                font-size: 12px;
+                margin-bottom: 6px;
+            }
+            
+            .password-hint {
+                font-size: 10px;
+                margin-top: 4px;
+            }
+            
+            .error-message {
+                font-size: 10px;
+                margin-top: 4px;
+            }
+        }
+        
+        /* iPhone SE and similar small devices */
+        @media only screen and (max-width: 375px) {
+            .card {
+                margin: 6px;
+                padding: 8px;
+            }
+            
+            .btn-primary {
+                padding: 12px 16px;
+                font-size: 14px;
+                min-height: 44px;
+            }
+            
+            .form-control {
+                padding: 8px 12px;
+                height: 40px;
+                font-size: 14px;
+            }
+            
+            .input-group-text {
+                padding: 8px 10px;
+                height: 40px;
+                font-size: 13px;
+            }
+            
+            .card-header h2 {
+                font-size: 1.3rem;
+            }
+            
+            .title-icon {
+                font-size: 1.3rem;
+            }
+        }
+        
+        /* Ensure proper viewport behavior on mobile */
+        @media (hover: none) and (pointer: coarse) {
+            /* Mobile-specific optimizations */
+            .form-control {
+                -webkit-appearance: none;
+                -moz-appearance: none;
+                appearance: none;
+            }
+            
+            /* Prevent zoom on iOS when focusing on form inputs */
+            input[type="text"],
+            input[type="email"],
+            input[type="tel"],
+            input[type="password"] {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card">
+                    <div class="card-header text-center">
+                        <i class="bi bi-person-plus title-icon"></i>
+                        <h2 class="mb-2" style="color: #495057; font-weight: 700;">Create Account</h2>
+                        <p class="text-muted mb-0">Join us today and get started</p>
+                    </div>
+                    <div class="card-body p-3"> <!-- Reduced padding -->
+                        <form action="#" method="post" id="registrationForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="firstName" class="form-label">
+                                        <i class="bi bi-person me-2"></i>First Name
+                                    </label>
+                                    <input type="text" class="form-control" id="firstName" name="firstName" placeholder="Enter your first name" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="lastName" class="form-label">
+                                        <i class="bi bi-person me-2"></i>Last Name
+                                    </label>
+                                    <input type="text" class="form-control" id="lastName" name="lastName" placeholder="Enter your last name" required>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone" class="form-label">
+                                        <i class="bi bi-telephone me-2"></i>Phone Number
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="bi bi-phone"></i>
+                                        </span>
+                                        <input type="tel" class="form-control" id="phone" name="phone" placeholder="e.g., 08123456789">
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label">
+                                        <i class="bi bi-envelope me-2"></i>Email Address
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="bi bi-envelope"></i>
+                                        </span>
+                                        <input type="email" class="form-control" id="email" name="email" placeholder="your@email.com">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <label for="password" class="form-label">
+                                    <i class="bi bi-lock me-2"></i>Password
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-shield-check"></i>
+                                    </span>
+                                    <input type="password" class="form-control" id="password" name="password" placeholder="Create a strong password" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="togglePassword" title="Show/Hide Password">
+                                        <i class="bi bi-eye" id="passwordToggleIcon"></i>
+                                    </button>
+                                </div>
+                                <small class="password-hint">
+                                    <i class="bi bi-info-circle"></i>
+                                    Password must be at least 8 characters
+                                </small>
+                            </div>
+                            
+                            <div class="mb-2 form-group">
+                                <label for="confirmPassword" class="form-label">
+                                    <i class="bi bi-lock-fill me-2"></i>Confirm Password
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-shield-check"></i>
+                                    </span>
+                                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPassword" title="Show/Hide Password">
+                                        <i class="bi bi-eye" id="confirmPasswordToggleIcon"></i>
+                                    </button>
+                                </div>
+                                <small class="error-message" id="passwordError" style="display: none;"></small>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <label for="address" class="form-label">
+                                    <i class="bi bi-house me-2"></i>Address
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-geo-alt"></i>
+                                    </span>
+                                    <input type="text" class="form-control" id="address" name="address" placeholder="e.g., Rivers state, Nigeria">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="city" class="form-label">
+                                    <i class="bi bi-people me-2"></i>Referred By
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-person-badge"></i>
+                                    </span>
+                                    <input type="text" class="form-control" id="city" name="city" placeholder="Optional - who referred you?">
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check2-circle me-2"></i>Create Account
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Password validation
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const passwordError = document.getElementById('passwordError');
+        const passwordGroup = confirmPasswordInput.closest('.form-group');
+        
+        function validatePasswords() {
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            
+            // Remove previous states
+            passwordGroup.classList.remove('error', 'success');
+            passwordError.style.display = 'none';
+            
+            if (confirmPassword.length === 0) {
+                return; // Don't validate if empty
+            }
+            
+            if (password !== confirmPassword) {
+                passwordGroup.classList.add('error');
+                passwordError.textContent = 'Passwords do not match';
+                passwordError.style.display = 'block';
+            } else if (password.length < 8) {
+                passwordGroup.classList.add('error');
+                passwordError.textContent = 'Password must be at least 8 characters';
+                passwordError.style.display = 'block';
+            } else {
+                passwordGroup.classList.add('success');
+                passwordError.style.display = 'none';
+            }
+        }
+        
+        // Real-time validation
+        confirmPasswordInput.addEventListener('input', validatePasswords);
+        passwordInput.addEventListener('input', validatePasswords);
+        
+        // Form submission validation
+        const form = document.getElementById('registrationForm');
+        form.addEventListener('submit', function(e) {
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                passwordGroup.classList.add('error');
+                passwordError.textContent = 'Please ensure passwords match before submitting';
+                passwordError.style.display = 'block';
+                confirmPasswordInput.focus();
+            } else if (password.length < 8) {
+                e.preventDefault();
+                passwordGroup.classList.add('error');
+                passwordError.textContent = 'Password must be at least 8 characters';
+                passwordError.style.display = 'block';
+                passwordInput.focus();
+            }
+        });
+        
+        // Improve accessibility with ARIA labels
+        passwordInput.setAttribute('aria-describedby', 'passwordHint');
+        confirmPasswordInput.setAttribute('aria-describedby', 'passwordError');
+        
+        // Add password hint ID
+        document.querySelector('.password-hint').id = 'passwordHint';
+        
+        // Password visibility toggle functionality
+        const togglePassword = document.getElementById('togglePassword');
+        const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+        const passwordToggleIcon = document.getElementById('passwordToggleIcon');
+        const confirmPasswordToggleIcon = document.getElementById('confirmPasswordToggleIcon');
+        
+        // Toggle password visibility
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            // Toggle icon
+            if (type === 'text') {
+                passwordToggleIcon.classList.remove('bi-eye');
+                passwordToggleIcon.classList.add('bi-eye-slash');
+            } else {
+                passwordToggleIcon.classList.remove('bi-eye-slash');
+                passwordToggleIcon.classList.add('bi-eye');
+            }
+        });
+        
+        // Toggle confirm password visibility
+        toggleConfirmPassword.addEventListener('click', function() {
+            const type = confirmPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            confirmPasswordInput.setAttribute('type', type);
+            
+            // Toggle icon
+            if (type === 'text') {
+                confirmPasswordToggleIcon.classList.remove('bi-eye');
+                confirmPasswordToggleIcon.classList.add('bi-eye-slash');
+            } else {
+                confirmPasswordToggleIcon.classList.remove('bi-eye-slash');
+                confirmPasswordToggleIcon.classList.add('bi-eye');
+            }
+        });
+    </script>
+    
+</body>
+</html>
